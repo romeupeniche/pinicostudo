@@ -14,7 +14,6 @@ import AddActivityModal from "./AddActivityModal";
 import ConfirmDeleteModal from "./ConfirmDeleteModal";
 
 const EditActivityModal: React.FC<{ open: boolean, onClose: () => void, activity: Activity }> = ({ onClose, open, activity }) => {
-    if (!open) return null;
     const { toggleActivity, loading, deleteActivity, forceDisableLoading } = useActivityStore();
     const [editModalOpen, setEditModalOpen] = useState<boolean>(false);
     const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
@@ -51,26 +50,28 @@ const EditActivityModal: React.FC<{ open: boolean, onClose: () => void, activity
         forceDisableLoading();
     };
 
+    if (!open) return null;
+
     return (
         <>
             <div className="z-20">
                 <AddActivityModal open={editModalOpen} onClose={() => setEditModalOpen(false)} edit activity={activity} />
-                <ConfirmDeleteModal open={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} confirm={handleDeleteActivity} activityTitle={activity.title} />
+                <ConfirmDeleteModal open={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} confirm={handleDeleteActivity} itemTitle={`a atividade ${activity.title}`} />
             </div>
-            <div onClick={() => onClose()} className="flex z-10 items-center justify-center w-full h-full fixed backdrop-blur-xs top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                <div onClick={(e) => e.stopPropagation()} className="flex flex-col w-1/2 overflow-hidden bg-black/70 border border-white/20 p-5 rounded-xl">
+            <div onClick={() => onClose()} className="flex z-10 items-center justify-center w-full h-full fixed backdrop-blur-xs top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 p-4">
+                <div onClick={(e) => e.stopPropagation()} className="flex flex-col w-full max-w-md max-h-[85dvh] overflow-y-auto bg-black/70 border border-white/20 p-4 sm:p-5 rounded-xl">
                     <header className="flex justify-between items-center h-5 mb-1">
                         <h4 className={`${color} font-semibold text-sm uppercase tracking-wider`}>{activity.subject_code}</h4>
-                        <button className="cursor-pointer transition-colors hover:text-red-800" onClick={onClose}>
+                        <button className="cursor-pointer transition-colors hover:text-red-800 p-1 -m-1" onClick={onClose}>
                             <CloseIcon className="w-4 h-4" />
                         </button>
                     </header>
-                    <h3 className="text-sm font-semibold text-white">{activity.title}</h3>
-                    <p className="text-xs">{activity.description}</p>
+                    <h3 className="text-sm font-semibold text-white break-words">{activity.title}</h3>
+                    <p className="text-xs whitespace-pre-wrap break-words">{activity.description}</p>
 
                     <div className="flex flex-col gap-2 items-start mt-2 text-xs text-slate-400">
                         {activityDetails.map(({ icon, label }, i) => (
-                            <span key={i} className="flex gap-2 items-center">
+                            <span key={i} className="flex gap-2 items-center break-words">
                                 {icon} {label}
                             </span>
                         ))}
@@ -78,7 +79,7 @@ const EditActivityModal: React.FC<{ open: boolean, onClose: () => void, activity
                     <nav className="flex md:justify-between gap-2 mt-4">
                         <button
                             onClick={handleCheckActivity}
-                            className="md:flex-0 md:min-w-30 flex-1 bg-green-500/40 flex cursor-pointer hover:border-white/40 transition-colors text-white items-center gap-2 rounded-full border border-white/20 text-sm px-2 py-0.5"
+                            className="md:flex-0 md:min-w-30 flex-1 bg-green-500/40 flex cursor-pointer hover:border-white/40 transition-colors text-white items-center gap-2 rounded-full border border-white/20 text-sm px-3 py-1.5"
                         >
                             <CheckIcon
                                 className="w-4 h-4"
@@ -88,13 +89,13 @@ const EditActivityModal: React.FC<{ open: boolean, onClose: () => void, activity
                         <nav className="flex gap-2">
                             <button
                                 onClick={handleEditActivity}
-                                className="flex cursor-pointer hover:border-white/40 transition-colors text-white items-center gap-2 bg-blue-500/40 rounded-full border border-white/20 text-xs px-2 py-0.5"
+                                className="flex cursor-pointer hover:border-white/40 transition-colors text-white items-center gap-2 bg-blue-500/40 rounded-full border border-white/20 text-xs p-2"
                             >
                                 <PencilIcon className="w-3.5 h-3.5" />
                             </button>
                             <button
                                 onClick={() => setDeleteModalOpen(true)}
-                                className="flex cursor-pointer hover:border-white/40 transition-colors text-white items-center gap-2 bg-red-500/40 rounded-full border border-white/20 text-xs px-2 py-0.5"
+                                className="flex cursor-pointer hover:border-white/40 transition-colors text-white items-center gap-2 bg-red-500/40 rounded-full border border-white/20 text-xs p-2"
                             >
                                 <TrashIcon className="w-3.5 h-3.5" />
                             </button>

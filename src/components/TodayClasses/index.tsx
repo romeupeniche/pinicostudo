@@ -1,17 +1,42 @@
-import { getTodayClasses } from "../../utils/getTodayClasses";
+import { useState } from "react";
+import { getClassesForDay } from "../../utils/getTodayClasses";
+import SegmentedControl from "../ui/SegmentedControl";
 
+const dayOptions = [
+    { offset: 0, label: "Hoje", fullLabel: "Para hoje" },
+    { offset: 1, label: "Amanhã", fullLabel: "Para amanhã" },
+] as const;
 
 const TodayClasses: React.FC<{ currentTime: Date }> = ({ currentTime }) => {
-    const todayClasses = getTodayClasses();
+    const [dayOffset, setDayOffset] = useState<0 | 1>(0);
+    const classes = getClassesForDay(dayOffset);
+    const isToday = dayOffset === 0;
+    const heading = dayOptions[dayOffset].fullLabel;
 
     return (
-        <section>
-            <div className="space-y-3 px-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider mb-4">
-                    Para hoje ({todayClasses.length})
+        <section className="space-y-3 px-2">
+            <header className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider">
+                    {heading} ({classes.length})
                 </h3>
 
-                {todayClasses.map((cls, index) => {
+                <SegmentedControl
+                    options={dayOptions.map((option) => ({ value: option.offset, label: option.label }))}
+                    value={dayOffset}
+                    onChange={setDayOffset}
+                    ariaLabel="Dia das aulas"
+                    size="sm"
+                />
+            </header>
+
+            {classes.length === 0 && (
+                <p className="rounded-2xl border border-white/5 bg-black/20 p-4 text-sm text-slate-500">
+                    {isToday ? "Nenhuma aula hoje." : "Nenhuma aula amanhã."}
+                </p>
+            )}
+
+            <div className="space-y-3">
+                {classes.map((cls, index) => {
                     const colorMatch = cls.subjectColor?.match(/\[(.*?)\]/);
                     const exactColor = colorMatch ? colorMatch[1] : "#fff";
 
@@ -25,13 +50,13 @@ const TodayClasses: React.FC<{ currentTime: Date }> = ({ currentTime }) => {
                     const startTimeInMinutes = startHour * 60 + startMin;
                     const endTimeInMinutes = endHour * 60 + endMin;
 
-                    const isOngoing = currentTimeInMinutes >= startTimeInMinutes && currentTimeInMinutes < endTimeInMinutes;
-                    const isFinished = currentTimeInMinutes >= endTimeInMinutes;
+                    const isOngoing = isToday && currentTimeInMinutes >= startTimeInMinutes && currentTimeInMinutes < endTimeInMinutes;
+                    const isFinished = isToday && currentTimeInMinutes >= endTimeInMinutes;
 
                     return (
                         <div
-                            key={index}
-                            className={`group relative border p-4 rounded-2xl transition-all duration-200 flex items-center justify-between overflow-hidden ${isFinished
+                            key={`${cls.subjectCode}-${cls.startTime}-${index}`}
+                            className={`group relative border p-3 sm:p-4 rounded-2xl transition-all duration-200 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between overflow-hidden ${isFinished
                                 ? 'bg-black/15 opacity-40 border-white/5'
                                 : 'bg-black/30 hover:bg-black/60 border-white/10 hover:border-white/20'
                                 }`}
@@ -41,8 +66,8 @@ const TodayClasses: React.FC<{ currentTime: Date }> = ({ currentTime }) => {
                                 className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full transition-all"
                             />
 
-                            <div className="pl-3">
-                                <div className="flex items-center gap-2 mb-1">
+                            <div className="min-w-0 pl-3">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
                                     <span
                                         style={{ color: isFinished ? '#71717a' : exactColor }}
                                         className={`text-xs font-bold tracking-wide`}
@@ -58,14 +83,14 @@ const TodayClasses: React.FC<{ currentTime: Date }> = ({ currentTime }) => {
                                         <span className="ml-1 p-1 text-[10px] font-bold bg-emerald-500 rounded-full animate-pulse" />
                                     )}
                                 </div>
-                                <h4 className={`font-semibold text-base ${isFinished ? 'text-zinc-400 line-through' : 'text-white'}`}>
+                                <h4 className={`font-semibold text-sm sm:text-base break-words ${isFinished ? 'text-zinc-400 line-through' : 'text-white'}`}>
                                     {cls.subjectName}
                                 </h4>
                                 <p className="text-xs mt-0.5">Prof. {cls.professor.name}</p>
                             </div>
 
-                            <div className="text-right shrink-0">
-                                <span className={`text-sm font-bold px-3 py-1.5 rounded-xl border ${isFinished
+                            <div className="shrink-0 self-start pl-3 sm:self-auto sm:pl-0">
+                                <span className={`inline-block whitespace-nowrap text-xs sm:text-sm font-bold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border ${isFinished
                                     ? 'bg-black/20 text-zinc-500 border-white/5'
                                     : isOngoing
                                         ? 'bg-emerald-950/40 text-emerald-300 border-emerald-800/50'

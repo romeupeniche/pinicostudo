@@ -2,7 +2,7 @@ import { useState } from "react";
 import AddIcon from "../icons/AddIcon";
 
 const Notes: React.FC = () => {
-    const [_modal, setModalOpen] = useState<boolean>(false);
+    const [, setModalOpen] = useState<boolean>(false);
 
     return (
         <section className="flex flex-col items-center justify-between space-y-2">
@@ -10,7 +10,7 @@ const Notes: React.FC = () => {
                 <h3 className="text-xs font-semibold uppercase tracking-wider">
                     Anotações
                 </h3>
-                <button onClick={() => setModalOpen(true)} className="cursor-pointer hover:text-white/80 transition-colors">
+                <button onClick={() => setModalOpen(true)} className="cursor-pointer hover:text-white/80 transition-colors p-1.5 -m-1.5">
                     <AddIcon className="w-5 h-5" />
                 </button>
             </header>

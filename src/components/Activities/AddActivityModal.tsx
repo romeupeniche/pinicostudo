@@ -4,7 +4,6 @@ import { course } from "../../constants/course";
 import { useActivityStore, type Activity } from "../../store/useActivityStore";
 
 const AddActivityModal: React.FC<{ open: boolean; onClose: () => void; edit?: boolean; activity?: Activity }> = ({ open, onClose, edit = false, activity = null }) => {
-    if (!open) return null;
     const subjectsInfo = course.subjects.map((subject) => ({ code: subject.code, color: subject.color }));
     const { addActivity, updateActivity } = useActivityStore();
 
@@ -51,12 +50,9 @@ const AddActivityModal: React.FC<{ open: boolean; onClose: () => void; edit?: bo
             completed: activity?.completed || false,
         };
 
-        let success = false;
-        if (edit && activity) {
-            success = await updateActivity(activity.id, activityPayload);
-        } else {
-            success = await addActivity(activityPayload);
-        }
+        const success = edit && activity
+            ? await updateActivity(activity.id, activityPayload)
+            : await addActivity(activityPayload);
 
         if (success) {
             setLoading(false);
@@ -64,13 +60,15 @@ const AddActivityModal: React.FC<{ open: boolean; onClose: () => void; edit?: bo
         }
     };
 
+    if (!open) return null;
+
     return (
-        <div onClick={() => onClose()} className="flex items-center justify-center w-full h-full fixed backdrop-blur-xs top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-            <div onClick={(e) => e.stopPropagation()} className="flex flex-col bg-black/70 border border-white/20 p-5 rounded-xl">
-                <button className="self-end cursor-pointer transition-colors hover:text-red-800" onClick={onClose}>
+        <div onClick={() => onClose()} className="flex items-center justify-center w-full h-full fixed backdrop-blur-xs top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 p-4 z-40">
+            <div onClick={(e) => e.stopPropagation()} className="flex flex-col w-full max-w-md max-h-[85dvh] overflow-y-auto bg-black/70 border border-white/20 p-4 sm:p-5 rounded-xl">
+                <button className="self-end cursor-pointer transition-colors hover:text-red-800 p-1 -m-1" onClick={onClose}>
                     <CloseIcon className="w-4 h-4" />
                 </button>
-                <h3>{edit ? "Editar atividade" : "Adicionar atividade"}</h3>
+                <h3 className="text-sm font-semibold text-left">{edit ? "Editar atividade" : "Adicionar atividade"}</h3>
                 <form onSubmit={handleSubmit} className="flex flex-col mt-4 space-y-2">
                     <label htmlFor="title" className="self-start text-xs">Título</label>
                     <input
@@ -78,14 +76,14 @@ const AddActivityModal: React.FC<{ open: boolean; onClose: () => void; edit?: bo
                         type="text"
                         onChange={(e) => setTitle(e.target.value)}
                         value={title}
-                        className="border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1 bg-black/30 text-white outline-none focus:border-white/40" />
+                        className="w-full border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1.5 bg-black/30 text-white outline-none focus:border-white/40" />
 
                     <label htmlFor="subject" className="self-start text-xs">Matéria</label>
                     <select
                         id="subject"
                         onChange={(e) => setSubject(e.target.value)}
                         value={subject}
-                        className="border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1.5 text-white outline-none focus:border-white/40 cursor-pointer"
+                        className="w-full border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1.5 text-white outline-none focus:border-white/40 cursor-pointer"
                     >
                         {subjectsInfo.map((option) => (
                             <option key={option.code} value={option.code} className={`cursor-pointer ${option.color}`}>
@@ -101,7 +99,6 @@ const AddActivityModal: React.FC<{ open: boolean; onClose: () => void; edit?: bo
                                 type="checkbox"
                                 checked={hasGrade}
                                 onChange={(e) => setHasGrade(e.target.checked)}
-                                defaultChecked
                                 className="rounded bg-black/30 border-white/20 text-emerald-500 focus:ring-0 cursor-pointer"
                             />
                             Possui nota
@@ -136,7 +133,7 @@ const AddActivityModal: React.FC<{ open: boolean; onClose: () => void; edit?: bo
                         id="location"
                         onChange={(e) => setLocation(e.target.value)}
                         value={location}
-                        className="border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1.5 text-white outline-none focus:border-white/40 cursor-pointer"
+                        className="w-full border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1.5 text-white outline-none focus:border-white/40 cursor-pointer"
                     >
                         {["submissions", "quizzes", "content", "outro"].map((option) => (
                             <option key={option} value={option} className="text-white cursor-pointer">
@@ -152,7 +149,7 @@ const AddActivityModal: React.FC<{ open: boolean; onClose: () => void; edit?: bo
                         onChange={(e) => setDescription(e.target.value)}
                         value={description}
                         placeholder="Detalhes sobre a atividade..."
-                        className="border hover:bg-white/5 transition-colors border-white/20 rounded-md p-2 bg-black/30 text-white outline-none focus:border-white/40 resize-none text-sm" />
+                        className="w-full border hover:bg-white/5 transition-colors border-white/20 rounded-md p-2 bg-black/30 text-white outline-none focus:border-white/40 resize-none text-sm" />
 
                     <label htmlFor="opening" className="self-start text-xs">Abre</label>
                     <input
@@ -160,7 +157,7 @@ const AddActivityModal: React.FC<{ open: boolean; onClose: () => void; edit?: bo
                         type="datetime-local"
                         onChange={(e) => setOpeningDate(e.target.value)}
                         value={openingDate}
-                        className="border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1 bg-black/30 text-white outline-none focus:border-white/40" />
+                        className="w-full border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1.5 bg-black/30 text-white outline-none focus:border-white/40" />
 
                     <label htmlFor="closing" className="self-start text-xs">Fecha</label>
                     <input
@@ -168,11 +165,11 @@ const AddActivityModal: React.FC<{ open: boolean; onClose: () => void; edit?: bo
                         type="datetime-local"
                         onChange={(e) => setClosingDate(e.target.value)}
                         value={closingDate}
-                        className="border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1 bg-black/30 text-white outline-none focus:border-white/40" />
+                        className="w-full border hover:bg-white/5 transition-colors border-white/20 rounded-md p-1.5 bg-black/30 text-white outline-none focus:border-white/40" />
                     <button
                         type="submit"
                         disabled={!isAbleToSubmit}
-                        className="flex-1 mt-2 p-1 disabled:pointer-events-none disabled:opacity-40 bg-black/50 rounded-full border border-white/50 cursor-pointer not-disabled:hover:bg-white/5 transition-colors"
+                        className="flex-1 mt-2 py-1.5 disabled:pointer-events-none disabled:opacity-40 bg-black/50 rounded-full border border-white/50 cursor-pointer not-disabled:hover:bg-white/5 transition-colors"
                     >
                         {loading ? (edit ? "Editando..." : "Adicionando...") : (edit ? "Editar" : "Adicionar")}
                     </button>

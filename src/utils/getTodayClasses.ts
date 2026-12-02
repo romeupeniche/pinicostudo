@@ -12,27 +12,28 @@ export interface TodayClassItem {
   activities: TSubjects["activities"];
 }
 
-export const getTodayClasses = (): TodayClassItem[] => {
-  const daysMap: Record<number, string> = {
-    0: "sunday",
-    1: "monday",
-    2: "tuesday",
-    3: "wednesday",
-    4: "thursday",
-    5: "friday",
-    6: "saturday",
-  };
+const daysMap: Record<number, string> = {
+  0: "sunday",
+  1: "monday",
+  2: "tuesday",
+  3: "wednesday",
+  4: "thursday",
+  5: "friday",
+  6: "saturday",
+};
 
-  const todayIndex = new Date().getDay();
-  const currentWeekDay = daysMap[todayIndex];
+export const getClassesForDay = (dayOffset = 0): TodayClassItem[] => {
+  const targetDate = new Date();
+  targetDate.setDate(targetDate.getDate() + dayOffset);
+  const targetWeekDay = daysMap[targetDate.getDay()];
 
-  const todayClasses: TodayClassItem[] = [];
+  const classesForDay: TodayClassItem[] = [];
 
   course.subjects.forEach((subject) => {
     if (subject.classes !== "online" && Array.isArray(subject.classes)) {
       subject.classes.forEach((cls) => {
-        if (cls.weekDay.toLowerCase() === currentWeekDay) {
-          todayClasses.push({
+        if (cls.weekDay.toLowerCase() === targetWeekDay) {
+          classesForDay.push({
             subjectName: subject.name,
             subjectCode: subject.code,
             subjectColor: subject.color,
@@ -48,5 +49,5 @@ export const getTodayClasses = (): TodayClassItem[] => {
     }
   });
 
-  return todayClasses.sort((a, b) => a.startTime.localeCompare(b.startTime));
+  return classesForDay.sort((a, b) => a.startTime.localeCompare(b.startTime));
 };

@@ -43,27 +43,29 @@ const ActivityItem: React.FC<{ activity: Activity }> = ({ activity }) => {
                     </span>
                 </div>
 
-                <h3 className="text-sm font-medium text-white mb-2">
+                <h3 className="text-sm font-medium text-white mb-2 break-words">
                     {activity.title}
                 </h3>
 
                 {activity.description && (
-                    <p className="text-xs text-zinc-400 mb-3 max-w-[60%] self-center text-ellipsis text-nowrap overflow-hidden">
+                    <p className="text-xs text-zinc-400 mb-3 max-w-[60%] self-center truncate">
                         {activity.description}
                     </p>
                 )}
 
-                <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1 pt-2 border-t border-white/10 text-xs">
                     <span className="text-slate-300">
                         {activity.total_marks > 0 ? `${activity.total_marks}%` : '-'}
                     </span>
-                    <span className="text-slate-400">
+                    <span className="text-slate-400 text-right">
                         Fecha:
                         <span className="font-bold ml-1">{formatDate(activity.closing_date)}</span>
                     </span>
                 </div>
             </div>
-            <EditActivityModal activity={activity} open={editActivityModalOpen} onClose={() => setEditActivityModalOpen(false)} />
+            {editActivityModalOpen && (
+                <EditActivityModal activity={activity} open={editActivityModalOpen} onClose={() => setEditActivityModalOpen(false)} />
+            )}
         </>
     );
 };
