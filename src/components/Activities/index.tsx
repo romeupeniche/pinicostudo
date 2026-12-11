@@ -4,13 +4,15 @@ import AddIcon from "../icons/AddIcon";
 import ActivityItem from "./ActivityItem";
 import AddActivityModal from "./AddActivityModal";
 import JobHours from "../JobHours";
+import Car from "../Car";
 import SegmentedControl from "../ui/SegmentedControl";
 
-type Tab = "activities" | "job";
+type Tab = "activities" | "job" | "car";
 
 const tabs: { id: Tab; label: string }[] = [
     { id: "activities", label: "Atividades" },
     { id: "job", label: "Trabalho" },
+    { id: "car", label: "Carro" },
 ];
 
 const Activities: React.FC = () => {
@@ -68,8 +70,10 @@ const Activities: React.FC = () => {
                         </div>
                     )}
                 </section>
-            ) : (
+            ) : activeTab === "job" ? (
                 <JobHours />
+            ) : (
+                <Car />
             )}
 
             <AddActivityModal open={modalOpen} onClose={() => setModalOpen(false)} />

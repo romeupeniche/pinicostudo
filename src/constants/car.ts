@@ -1,0 +1,139 @@
+export interface CarServiceType {
+  key: string;
+  label: string;
+  labelEn: string;
+  interval: number;
+  aliases: string[];
+}
+
+export const CAR_ATTACHMENT_BUCKET = "car-receipts";
+
+export const MAX_CAR_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+
+export const CAR_SERVICE_TYPES: CarServiceType[] = [
+  {
+    key: "engine_oil_filter",
+    label: "Óleo e Filtro do Motor",
+    labelEn: "Engine Oil and Filter",
+    interval: 7000,
+    aliases: [
+      "oleo",
+      "oleo do motor",
+      "oleo motor",
+      "filtro de oleo",
+      "motor oil",
+      "engine oil",
+      "oil",
+      "oil filter",
+    ],
+  },
+  {
+    key: "transmission_fluid",
+    label: "Fluido de Transmissão",
+    labelEn: "Transmission Fluid",
+    interval: 45000,
+    aliases: [
+      "transmissao",
+      "fluido de transmissao",
+      "oleo de transmissao",
+      "transmission",
+      "atf",
+    ],
+  },
+  {
+    key: "spark_plugs_iridium",
+    label: "Velas (Iridium)",
+    labelEn: "Spark Plugs (Iridium)",
+    interval: 90000,
+    aliases: [
+      "vela iridium",
+      "velas iridium",
+      "iridium",
+      "spark plug iridium",
+      "iridium spark plug",
+    ],
+  },
+  {
+    key: "spark_plugs_copper_nickel",
+    label: "Velas (Cobre/Níquel)",
+    labelEn: "Spark Plugs (Copper/Nickel)",
+    interval: 35000,
+    aliases: [
+      "vela cobre",
+      "velas cobre",
+      "vela niquel",
+      "velas niquel",
+      "cobre",
+      "niquel",
+      "copper",
+      "nickel",
+      "spark plug copper",
+      "copper spark plug",
+    ],
+  },
+  {
+    key: "pcv_valve",
+    label: "Válvula PCV",
+    labelEn: "PCV Valve",
+    interval: 45000,
+    aliases: ["pcv", "valvula pcv", "pcv valve"],
+  },
+  {
+    key: "engine_air_filter",
+    label: "Filtro de Ar do Motor",
+    labelEn: "Engine Air Filter",
+    interval: 20000,
+    aliases: [
+      "filtro ar motor",
+      "filtro de ar motor",
+      "filtro do motor",
+      "engine air filter",
+      "air filter",
+    ],
+  },
+  {
+    key: "cabin_air_filter",
+    label: "Filtro de Ar da Cabine",
+    labelEn: "Cabin Air Filter",
+    interval: 20000,
+    aliases: [
+      "filtro cabine",
+      "filtro de cabine",
+      "filtro ar cabine",
+      "filtro de ar da cabine",
+      "cabin filter",
+      "cabin air filter",
+    ],
+  },
+  {
+    key: "brake_fluid",
+    label: "Fluido de Freio",
+    labelEn: "Brake Fluid",
+    interval: 40000,
+    aliases: ["freio", "oleo de freio", "brake", "brake fluid"],
+  },
+  {
+    key: "engine_coolant",
+    label: "Fluido de Arrefecimento",
+    labelEn: "Engine Coolant",
+    interval: 60000,
+    aliases: [
+      "arrefecimento",
+      "fluido de arrefecimento",
+      "oleo de arrefecimento",
+      "coolant",
+      "antifreeze",
+      "radiador",
+    ],
+  },
+  {
+    key: "tire_rotation",
+    label: "Rodízio de Pneus",
+    labelEn: "Tire Rotation",
+    interval: 10000,
+    aliases: ["pneu", "pneus", "rodizio", "rodizio de pneus", "tire", "tyre", "tire rotation"],
+  },
+];
+
+export const getCarServiceTypeByKey = (key: string | null): CarServiceType | null =>
+  key ? CAR_SERVICE_TYPES.find((type) => type.key === key) ?? null : null;
