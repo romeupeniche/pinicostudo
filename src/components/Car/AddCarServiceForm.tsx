@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { getCarServiceTypeByKey, MAX_CAR_ATTACHMENT_BYTES } from "../../constants/car";
+import {
+    getCarServiceTypeByKey,
+    isPdfFile,
+    MAX_CAR_ATTACHMENT_BYTES,
+} from "../../constants/car";
 import { useCarStore } from "../../store/useCarStore";
 import { formatOdometer, searchCarServiceTypes } from "../../utils/car";
 import { toDateInputValue } from "../../utils/job";
@@ -40,6 +44,11 @@ const AddCarServiceForm: React.FC<{ currentOdometer: number }> = ({ currentOdome
 
     const handleFileChange = (nextFile: File | null) => {
         setError("");
+
+        if (nextFile && !isPdfFile(nextFile)) {
+            setError("O comprovante deve ser um arquivo PDF.");
+            return;
+        }
 
         if (nextFile && nextFile.size > MAX_CAR_ATTACHMENT_BYTES) {
             setError("O anexo deve ter no máximo 10 MB.");

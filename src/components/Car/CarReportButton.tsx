@@ -1,28 +1,38 @@
 import { useState } from "react";
 import { useCarStore } from "../../store/useCarStore";
-import { generateCarReportPdf } from "../../utils/carReport";
 
 const CarReportButton: React.FC<{ currentOdometer: number }> = ({ currentOdometer }) => {
     const services = useCarStore((state) => state.services);
     const [generating, setGenerating] = useState<boolean>(false);
+    const [status, setStatus] = useState<string>("");
     const [error, setError] = useState<string>("");
 
-    const handleGenerate = () => {
+    const handleGenerate = async () => {
         setError("");
+        setStatus("");
         setGenerating(true);
 
         try {
-            generateCarReportPdf({ services, currentOdometer });
+            const { generateCarReportPdf } = await import("../../utils/carReport");
+            await generateCarReportPdf({
+                services,
+                currentOdometer,
+                onProgress: setStatus,
+            });
         } catch (err) {
             console.error("Erro ao gerar o relatório do carro:", err);
             setError("Não foi possível gerar o PDF.");
         } finally {
             setGenerating(false);
+            setStatus("");
         }
     };
 
     return (
         <div className="flex shrink-0 items-center gap-2">
+            {generating && status && (
+                <span className="hidden text-[10px] text-slate-500 sm:inline">{status}</span>
+            )}
             {error && <span className="text-[10px] text-red-400">{error}</span>}
             <button
                 type="button"

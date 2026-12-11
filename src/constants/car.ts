@@ -10,6 +10,11 @@ export const CAR_ATTACHMENT_BUCKET = "car-receipts";
 
 export const MAX_CAR_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
+export const CAR_ATTACHMENT_ACCEPT = "application/pdf,.pdf";
+
+export const isPdfFile = (file: File): boolean =>
+  file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
 export const CAR_VEHICLE = {
   make: "Kia",
   model: "Rio LX",

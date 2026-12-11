@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+    isPdfFile,
     MAX_CAR_ATTACHMENT_BYTES,
     type CarServiceType,
 } from "../../constants/car";
@@ -39,6 +40,11 @@ const CarServiceQuickModal: React.FC<{
 
     const handleFileChange = (nextFile: File | null) => {
         setError("");
+
+        if (nextFile && !isPdfFile(nextFile)) {
+            setError("O comprovante deve ser um arquivo PDF.");
+            return;
+        }
 
         if (nextFile && nextFile.size > MAX_CAR_ATTACHMENT_BYTES) {
             setError("O anexo deve ter no máximo 10 MB.");
