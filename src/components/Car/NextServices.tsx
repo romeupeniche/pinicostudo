@@ -73,7 +73,7 @@ const NextServices: React.FC<{
                             <div>
                                 <div className="flex items-start justify-between gap-2">
                                     <span className="text-[10px] uppercase tracking-wider text-slate-500">
-                                        Próximo serviço
+                                        {due.isReminder ? "Lembrete" : "Próximo serviço"}
                                     </span>
                                     <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${styles.badge}`}>
                                         {styles.badgeLabel}
@@ -90,7 +90,9 @@ const NextServices: React.FC<{
                                     {due.lastEntry
                                         ? due.basedOnInspection
                                             ? `Inspeção: ${formatOdometer(due.lastEntry.odometer)}`
-                                            : `Última troca: ${formatOdometer(due.lastEntry.odometer)}`
+                                            : due.isReminder
+                                                ? `Última vez: ${formatOdometer(due.lastEntry.odometer)}`
+                                                : `Última troca: ${formatOdometer(due.lastEntry.odometer)}`
                                         : "Sem registro anterior"}
                                 </p>
                             </div>

@@ -145,7 +145,9 @@ const CarServiceNameInput: React.FC<{
 
             {matchedType && (
                 <p className="mt-1.5 text-left text-[10px] text-emerald-300/80">
-                    Intervalo recomendado: a cada {formatOdometer(matchedType.interval)}
+                    {matchedType.reportable === false
+                        ? "Lembrete — não conta como serviço e não aparece no relatório."
+                        : `Intervalo recomendado: a cada ${formatOdometer(matchedType.interval)}`}
                 </p>
             )}
 

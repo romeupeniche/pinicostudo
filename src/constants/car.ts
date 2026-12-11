@@ -6,6 +6,8 @@ export interface CarServiceType {
   aliases: string[];
   /** Types sharing a group are treated as the same physical service (e.g. spark plug variants). */
   group?: string;
+  /** When false, this is a reminder only and must not appear in the PDF report. */
+  reportable?: boolean;
 }
 
 export const CAR_ATTACHMENT_BUCKET = "car-receipts";
@@ -150,6 +152,7 @@ export const CAR_SERVICE_TYPES: CarServiceType[] = [
     label: "Rodízio de Pneus",
     labelEn: "Tire Rotation",
     interval: 10000,
+    reportable: false,
     aliases: ["pneu", "pneus", "rodizio", "rodizio de pneus", "tire", "tyre", "tire rotation"],
   },
 ];

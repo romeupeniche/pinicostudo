@@ -61,14 +61,21 @@ const AllServicesModal: React.FC<{
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
-                                        <p className="break-words text-xs font-medium text-white">
-                                            {due.type.label}
-                                        </p>
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                            <p className="break-words text-xs font-medium text-white">
+                                                {due.type.label}
+                                            </p>
+                                            {due.isReminder && (
+                                                <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-sky-300">
+                                                    Lembrete
+                                                </span>
+                                            )}
+                                        </div>
                                         <p className="mt-0.5 text-[10px] text-slate-500">
                                             A cada {formatOdometer(due.intervalApplied)}
                                             {due.basedOnInspection ? " (inspeção)" : ""}
                                             {due.lastEntry
-                                                ? ` • ${due.basedOnInspection ? "Inspeção" : "Última troca"}: ${formatOdometer(due.lastEntry.odometer)} em ${formatCarDate(due.lastEntry.service_date)}`
+                                                ? ` • ${due.basedOnInspection ? "Inspeção" : due.isReminder ? "Última vez" : "Última troca"}: ${formatOdometer(due.lastEntry.odometer)} em ${formatCarDate(due.lastEntry.service_date)}`
                                                 : " • Sem registro anterior"}
                                         </p>
                                     </div>

@@ -40,6 +40,7 @@ export interface CarDueInfo {
   dueOdometer: number;
   remaining: number;
   basedOnInspection: boolean;
+  isReminder: boolean;
 }
 
 export type CarDueStatus = "overdue" | "soon" | "ok";
@@ -227,6 +228,17 @@ export const isInspectionEntry = (
   entry: Pick<CarHistoryEntry, "entry_type">,
 ): boolean => entry.entry_type === "inspection";
 
+export const isReminderCarServiceType = (
+  type: CarServiceType | null,
+): boolean => type?.reportable === false;
+
+export const isReminderEntry = (entry: CarHistoryEntry): boolean =>
+  isReminderCarServiceType(resolveCarServiceType(entry));
+
+/** Actual services that belong in the maintenance report (excludes inspections/reminders). */
+export const isReportableCarServiceEntry = (entry: CarHistoryEntry): boolean =>
+  !isInspectionEntry(entry) && !isReminderEntry(entry);
+
 const getLatestCarEntry = (
   entries: CarHistoryEntry[],
 ): CarHistoryEntry | null =>
@@ -288,6 +300,7 @@ export const getCarDueServices = (
       dueOdometer,
       remaining: dueOdometer - currentOdometer,
       basedOnInspection: !!lastEntry && isInspectionEntry(lastEntry),
+      isReminder: isReminderCarServiceType(type),
     };
   }).sort(
     (a, b) =>

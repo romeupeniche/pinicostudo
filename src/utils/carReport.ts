@@ -10,7 +10,7 @@ import {
   getCarAttachmentUrl,
   getCarEntryGroupKey,
   getCarEntryLabelEn,
-  isInspectionEntry,
+  isReportableCarServiceEntry,
   resolveCarServiceType,
   type CarHistoryEntry,
 } from "./car";
@@ -155,7 +155,7 @@ const loadReceiptPages = async (
 };
 
 const buildServiceRows = (services: CarReportService[]) => {
-  const actualServices = services.filter((service) => !isInspectionEntry(service));
+  const actualServices = services.filter(isReportableCarServiceEntry);
   const ascending = [...actualServices].sort(compareEntriesAscending);
 
   const lastChangeByGroup = new Map<string, number>();

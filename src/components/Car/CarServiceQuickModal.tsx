@@ -25,6 +25,7 @@ const CarServiceQuickModal: React.FC<{
     const [error, setError] = useState<string>("");
 
     const parsedOdometer = Number(odometer);
+    const isReminder = type.reportable === false;
     const hasValidOdometer =
         odometer.length > 0 &&
         Number.isFinite(parsedOdometer) &&
@@ -70,7 +71,7 @@ const CarServiceQuickModal: React.FC<{
                     ? { entry_type: "inspection" as const }
                     : {}),
             },
-            entryType === "service" ? file : null,
+            entryType === "service" && !isReminder ? file : null,
         );
         setSubmitting(false);
 
@@ -105,7 +106,9 @@ const CarServiceQuickModal: React.FC<{
                     <CloseIcon className="h-4 w-4" />
                 </button>
 
-                <h3 className="text-sm font-semibold text-white">Troca ou inspeção</h3>
+                <h3 className="text-sm font-semibold text-white">
+                    {isReminder ? "Lembrete" : "Troca ou inspeção"}
+                </h3>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <span className="text-sm font-medium text-white">{type.label}</span>
                     <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">
@@ -114,8 +117,9 @@ const CarServiceQuickModal: React.FC<{
                 </div>
                 <p className="mt-0.5 text-[10px] text-slate-500">{type.labelEn}</p>
                 <p className="mt-1.5 text-left text-[10px] leading-relaxed text-slate-500">
-                    Registrar a troca aplica o intervalo cheio. Se apenas inspecionar e estiver
-                    tudo bem, o próximo prazo cai pela metade ({formatOdometer(Math.round(type.interval / 2))}).
+                    {isReminder
+                        ? "Este é apenas um lembrete. Marcar como feito atualiza a data e a quilometragem do lembrete, mas não conta como serviço nem aparece no relatório."
+                        : `Registrar a troca aplica o intervalo cheio. Se apenas inspecionar e estiver tudo bem, o próximo prazo cai pela metade (${formatOdometer(Math.round(type.interval / 2))}).`}
                 </p>
 
                 <form onSubmit={handleSubmit} className="mt-4 flex flex-col space-y-2">
@@ -158,12 +162,16 @@ const CarServiceQuickModal: React.FC<{
                         </p>
                     )}
 
-                    <span className="self-start pt-1 text-xs">Anexo</span>
-                    <AttachmentField
-                        file={file}
-                        onChange={handleFileChange}
-                        disabled={submitting}
-                    />
+                    {!isReminder && (
+                        <>
+                            <span className="self-start pt-1 text-xs">Anexo</span>
+                            <AttachmentField
+                                file={file}
+                                onChange={handleFileChange}
+                                disabled={submitting}
+                            />
+                        </>
+                    )}
 
                     {error && <p className="text-left text-[10px] text-red-400">{error}</p>}
 
@@ -174,16 +182,22 @@ const CarServiceQuickModal: React.FC<{
                                 disabled={!isAbleToSubmit}
                                 className="flex-1 cursor-pointer rounded-full border border-white/50 bg-black/50 py-1.5 transition-colors not-disabled:hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
                             >
-                                {submitting ? "Salvando..." : "Troquei / Registrar serviço"}
+                                {submitting
+                                    ? "Salvando..."
+                                    : isReminder
+                                        ? "Marcar como feito"
+                                        : "Troquei / Registrar serviço"}
                             </button>
-                            <button
-                                type="button"
-                                onClick={() => submitEntry("inspection")}
-                                disabled={!isCoreValid}
-                                className="flex-1 cursor-pointer rounded-full border border-amber-500/40 bg-amber-500/10 py-1.5 text-amber-200 transition-colors not-disabled:hover:bg-amber-500/20 disabled:pointer-events-none disabled:opacity-40"
-                            >
-                                {submitting ? "Salvando..." : "Apenas inspecionei"}
-                            </button>
+                            {!isReminder && (
+                                <button
+                                    type="button"
+                                    onClick={() => submitEntry("inspection")}
+                                    disabled={!isCoreValid}
+                                    className="flex-1 cursor-pointer rounded-full border border-amber-500/40 bg-amber-500/10 py-1.5 text-amber-200 transition-colors not-disabled:hover:bg-amber-500/20 disabled:pointer-events-none disabled:opacity-40"
+                                >
+                                    {submitting ? "Salvando..." : "Apenas inspecionei"}
+                                </button>
+                            )}
                         </div>
                         <button
                             type="button"

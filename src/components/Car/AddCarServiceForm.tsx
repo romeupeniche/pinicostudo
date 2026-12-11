@@ -23,6 +23,7 @@ const AddCarServiceForm: React.FC<{ currentOdometer: number }> = ({ currentOdome
     const [error, setError] = useState<string>("");
 
     const matchedType = getCarServiceTypeByKey(serviceKey);
+    const isReminder = matchedType?.reportable === false;
     const suggestions = searchCarServiceTypes(serviceName);
     const requiresSelection = !!serviceName.trim() && !matchedType && suggestions.length > 0;
     const parsedOdometer = Number(odometer);
@@ -72,7 +73,7 @@ const AddCarServiceForm: React.FC<{ currentOdometer: number }> = ({ currentOdome
                 service_date: serviceDate,
                 odometer: parsedOdometer,
             },
-            file,
+            isReminder ? null : file,
         );
         setSubmitting(false);
 
@@ -159,12 +160,16 @@ const AddCarServiceForm: React.FC<{ currentOdometer: number }> = ({ currentOdome
                     </p>
                 )}
 
-                <span className="self-start pt-1 text-xs">Anexo</span>
-                <AttachmentField
-                    file={file}
-                    onChange={handleFileChange}
-                    disabled={submitting}
-                />
+                {!isReminder && (
+                    <>
+                        <span className="self-start pt-1 text-xs">Anexo</span>
+                        <AttachmentField
+                            file={file}
+                            onChange={handleFileChange}
+                            disabled={submitting}
+                        />
+                    </>
+                )}
 
                 {error && <p className="text-left text-[10px] text-red-400">{error}</p>}
 
@@ -173,7 +178,11 @@ const AddCarServiceForm: React.FC<{ currentOdometer: number }> = ({ currentOdome
                     disabled={!isAbleToSubmit}
                     className="mt-1 py-1.5 rounded-full border border-white/50 bg-black/50 cursor-pointer not-disabled:hover:bg-white/5 transition-colors disabled:pointer-events-none disabled:opacity-40"
                 >
-                    {submitting ? "Salvando..." : "Registrar serviço"}
+                    {submitting
+                        ? "Salvando..."
+                        : isReminder
+                            ? "Registrar lembrete"
+                            : "Registrar serviço"}
                 </button>
             </form>
         </section>
