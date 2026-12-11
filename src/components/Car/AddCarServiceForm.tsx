@@ -26,10 +26,10 @@ const AddCarServiceForm: React.FC<{ currentOdometer: number }> = ({ currentOdome
     const suggestions = searchCarServiceTypes(serviceName);
     const requiresSelection = !!serviceName.trim() && !matchedType && suggestions.length > 0;
     const parsedOdometer = Number(odometer);
-    const isOdometerValid =
+    const hasValidOdometer =
         odometer.length > 0 &&
         Number.isFinite(parsedOdometer) &&
-        parsedOdometer >= currentOdometer;
+        parsedOdometer >= 0;
     const isOdometerBelowCurrent =
         odometer.length > 0 && Number.isFinite(parsedOdometer) && parsedOdometer < currentOdometer;
     const isFileTooLarge = !!file && file.size > MAX_CAR_ATTACHMENT_BYTES;
@@ -37,7 +37,7 @@ const AddCarServiceForm: React.FC<{ currentOdometer: number }> = ({ currentOdome
     const isAbleToSubmit =
         !!serviceName.trim() &&
         !!serviceDate &&
-        isOdometerValid &&
+        hasValidOdometer &&
         !requiresSelection &&
         !isFileTooLarge &&
         !submitting;
@@ -153,8 +153,9 @@ const AddCarServiceForm: React.FC<{ currentOdometer: number }> = ({ currentOdome
                 </div>
 
                 {isOdometerBelowCurrent && (
-                    <p className="text-left text-[10px] text-red-400">
-                        A quilometragem não pode ser menor que a atual ({formatOdometer(currentOdometer)}).
+                    <p className="text-left text-[10px] text-amber-300/90">
+                        Quilometragem menor que a atual ({formatOdometer(currentOdometer)}). O serviço
+                        será salvo no histórico, mas não altera a quilometragem atual.
                     </p>
                 )}
 

@@ -25,17 +25,17 @@ const CarServiceQuickModal: React.FC<{
     const [error, setError] = useState<string>("");
 
     const parsedOdometer = Number(odometer);
-    const isOdometerValid =
+    const hasValidOdometer =
         odometer.length > 0 &&
         Number.isFinite(parsedOdometer) &&
-        parsedOdometer >= currentOdometer;
+        parsedOdometer >= 0;
     const isOdometerBelowCurrent =
         odometer.length > 0 &&
         Number.isFinite(parsedOdometer) &&
         parsedOdometer < currentOdometer;
     const isFileTooLarge = !!file && file.size > MAX_CAR_ATTACHMENT_BYTES;
 
-    const isCoreValid = isOdometerValid && !!serviceDate && !submitting;
+    const isCoreValid = hasValidOdometer && !!serviceDate && !submitting;
     const isAbleToSubmit = isCoreValid && !isFileTooLarge;
 
     const handleFileChange = (nextFile: File | null) => {
@@ -152,8 +152,9 @@ const CarServiceQuickModal: React.FC<{
                     </div>
 
                     {isOdometerBelowCurrent && (
-                        <p className="text-left text-[10px] text-red-400">
-                            A quilometragem não pode ser menor que a atual ({formatOdometer(currentOdometer)}).
+                        <p className="text-left text-[10px] text-amber-300/90">
+                            Quilometragem menor que a atual ({formatOdometer(currentOdometer)}). O
+                            registro será salvo no histórico, mas não altera a quilometragem atual.
                         </p>
                     )}
 

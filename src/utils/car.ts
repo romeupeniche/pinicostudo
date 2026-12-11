@@ -1,6 +1,8 @@
 import {
   CAR_ATTACHMENT_BUCKET,
   CAR_SERVICE_TYPES,
+  CAR_SERVICE_TYPE_GROUPS,
+  getCarServiceGroupKey,
   getCarServiceTypeByKey,
   type CarServiceType,
 } from "../constants/car";
@@ -168,8 +170,10 @@ export const resolveCarServiceType = (
 export const getCarEntryLabelEn = (entry: CarHistoryEntry): string =>
   resolveCarServiceType(entry)?.labelEn ?? entry.service_name;
 
-export const getCarEntryGroupKey = (entry: CarHistoryEntry): string =>
-  resolveCarServiceType(entry)?.key ?? normalizeCarText(entry.service_name);
+export const getCarEntryGroupKey = (entry: CarHistoryEntry): string => {
+  const type = resolveCarServiceType(entry);
+  return type ? getCarServiceGroupKey(type) : normalizeCarText(entry.service_name);
+};
 
 export const formatOdometer = (value: number): string =>
   `${Math.round(value).toLocaleString("pt-BR")} km`;
@@ -254,15 +258,22 @@ export const getCarDueServices = (
   services: CarHistoryEntry[],
   currentOdometer: number,
 ): CarDueInfo[] =>
-  CAR_SERVICE_TYPES.map((type) => {
-    const typeEntries = services.filter(
-      (service) => resolveCarServiceType(service)?.key === type.key,
-    );
+  CAR_SERVICE_TYPE_GROUPS.map((typeGroup) => {
+    const groupKeys = new Set(typeGroup.map((type) => type.key));
+    const typeEntries = services.filter((service) => {
+      const resolved = resolveCarServiceType(service);
+      return resolved ? groupKeys.has(resolved.key) : false;
+    });
 
     const lastEntry = getLatestCarEntry(typeEntries);
     const lastChange = getLatestCarEntry(
       typeEntries.filter((entry) => !isInspectionEntry(entry)),
     );
+
+    // The interval follows the variant that was actually used most recently
+    // (e.g. copper/nickel spark plugs vs. iridium spark plugs).
+    const type =
+      (lastEntry ? resolveCarServiceType(lastEntry) : null) ?? typeGroup[0];
 
     const baseOdometer = lastEntry?.odometer ?? 0;
     const intervalApplied = getCarEntryInterval(type, lastEntry);

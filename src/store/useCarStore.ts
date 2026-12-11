@@ -112,12 +112,6 @@ export const useCarStore = create<CarState>((set, get) => ({
 
   addService: async (newService, file = null) => {
     try {
-      const currentMileage = getCurrentMileageInfo(get().services, get().mileages);
-
-      if (newService.odometer < currentMileage.odometer) {
-        return false;
-      }
-
       let attachmentPath: string | null = null;
 
       if (file) {

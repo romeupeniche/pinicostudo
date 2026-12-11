@@ -4,6 +4,8 @@ export interface CarServiceType {
   labelEn: string;
   interval: number;
   aliases: string[];
+  /** Types sharing a group are treated as the same physical service (e.g. spark plug variants). */
+  group?: string;
 }
 
 export const CAR_ATTACHMENT_BUCKET = "car-receipts";
@@ -57,6 +59,7 @@ export const CAR_SERVICE_TYPES: CarServiceType[] = [
   },
   {
     key: "spark_plugs_iridium",
+    group: "spark_plugs",
     label: "Velas (Iridium)",
     labelEn: "Spark Plugs (Iridium)",
     interval: 90000,
@@ -70,6 +73,7 @@ export const CAR_SERVICE_TYPES: CarServiceType[] = [
   },
   {
     key: "spark_plugs_copper_nickel",
+    group: "spark_plugs",
     label: "Velas (Cobre/Níquel)",
     labelEn: "Spark Plugs (Copper/Nickel)",
     interval: 35000,
@@ -152,3 +156,21 @@ export const CAR_SERVICE_TYPES: CarServiceType[] = [
 
 export const getCarServiceTypeByKey = (key: string | null): CarServiceType | null =>
   key ? CAR_SERVICE_TYPES.find((type) => type.key === key) ?? null : null;
+
+export const getCarServiceGroupKey = (type: CarServiceType): string =>
+  type.group ?? type.key;
+
+/** Service types that describe the same physical item, keyed by group. */
+export const CAR_SERVICE_TYPE_GROUPS: CarServiceType[][] = (() => {
+  const groups = new Map<string, CarServiceType[]>();
+
+  for (const type of CAR_SERVICE_TYPES) {
+    const groupKey = getCarServiceGroupKey(type);
+    const existing = groups.get(groupKey);
+
+    if (existing) existing.push(type);
+    else groups.set(groupKey, [type]);
+  }
+
+  return Array.from(groups.values());
+})();
