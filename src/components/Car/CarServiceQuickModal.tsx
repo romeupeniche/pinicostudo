@@ -4,7 +4,7 @@ import {
     type CarServiceType,
 } from "../../constants/car";
 import { useCarStore } from "../../store/useCarStore";
-import { formatOdometer } from "../../utils/car";
+import { formatOdometer, type CarEntryType } from "../../utils/car";
 import { toDateInputValue } from "../../utils/job";
 import CloseIcon from "../icons/CloseIcon";
 import AttachmentField from "./AttachmentField";
@@ -34,8 +34,8 @@ const CarServiceQuickModal: React.FC<{
         parsedOdometer < currentOdometer;
     const isFileTooLarge = !!file && file.size > MAX_CAR_ATTACHMENT_BYTES;
 
-    const isAbleToSubmit =
-        isOdometerValid && !!serviceDate && !isFileTooLarge && !submitting;
+    const isCoreValid = isOdometerValid && !!serviceDate && !submitting;
+    const isAbleToSubmit = isCoreValid && !isFileTooLarge;
 
     const handleFileChange = (nextFile: File | null) => {
         setError("");
@@ -48,11 +48,10 @@ const CarServiceQuickModal: React.FC<{
         setFile(nextFile);
     };
 
-    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const submitEntry = async (entryType: CarEntryType) => {
         setError("");
 
-        if (!isAbleToSubmit) return;
+        if (entryType === "inspection" ? !isCoreValid : !isAbleToSubmit) return;
 
         setSubmitting(true);
         const success = await addService(
@@ -61,17 +60,25 @@ const CarServiceQuickModal: React.FC<{
                 service_key: type.key,
                 service_date: serviceDate,
                 odometer: parsedOdometer,
+                ...(entryType === "inspection"
+                    ? { entry_type: "inspection" as const }
+                    : {}),
             },
-            file,
+            entryType === "service" ? file : null,
         );
         setSubmitting(false);
 
         if (!success) {
-            setError("Não foi possível salvar o serviço. Verifique a conexão e tente novamente.");
+            setError("Não foi possível salvar o registro. Verifique a conexão e tente novamente.");
             return;
         }
 
         onClose();
+    };
+
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        await submitEntry("service");
     };
 
     return (
@@ -92,7 +99,7 @@ const CarServiceQuickModal: React.FC<{
                     <CloseIcon className="h-4 w-4" />
                 </button>
 
-                <h3 className="text-sm font-semibold text-white">Registrar troca</h3>
+                <h3 className="text-sm font-semibold text-white">Troca ou inspeção</h3>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <span className="text-sm font-medium text-white">{type.label}</span>
                     <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">
@@ -100,6 +107,10 @@ const CarServiceQuickModal: React.FC<{
                     </span>
                 </div>
                 <p className="mt-0.5 text-[10px] text-slate-500">{type.labelEn}</p>
+                <p className="mt-1.5 text-left text-[10px] leading-relaxed text-slate-500">
+                    Registrar a troca aplica o intervalo cheio. Se apenas inspecionar e estiver
+                    tudo bem, o próximo prazo cai pela metade ({formatOdometer(Math.round(type.interval / 2))}).
+                </p>
 
                 <form onSubmit={handleSubmit} className="mt-4 flex flex-col space-y-2">
                     <label htmlFor="quick-service-date" className="self-start text-xs">
@@ -149,21 +160,31 @@ const CarServiceQuickModal: React.FC<{
 
                     {error && <p className="text-left text-[10px] text-red-400">{error}</p>}
 
-                    <div className="mt-2 flex gap-2">
+                    <div className="mt-2 flex flex-col gap-2">
+                        <div className="flex gap-2">
+                            <button
+                                type="submit"
+                                disabled={!isAbleToSubmit}
+                                className="flex-1 cursor-pointer rounded-full border border-white/50 bg-black/50 py-1.5 transition-colors not-disabled:hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
+                            >
+                                {submitting ? "Salvando..." : "Troquei / Registrar serviço"}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => submitEntry("inspection")}
+                                disabled={!isCoreValid}
+                                className="flex-1 cursor-pointer rounded-full border border-amber-500/40 bg-amber-500/10 py-1.5 text-amber-200 transition-colors not-disabled:hover:bg-amber-500/20 disabled:pointer-events-none disabled:opacity-40"
+                            >
+                                {submitting ? "Salvando..." : "Apenas inspecionei"}
+                            </button>
+                        </div>
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={submitting}
-                            className="flex-1 cursor-pointer rounded-full border border-white/20 bg-black/50 py-1.5 transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
+                            className="cursor-pointer rounded-full border border-white/20 bg-black/50 py-1.5 transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
                         >
                             Cancelar
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={!isAbleToSubmit}
-                            className="flex-1 cursor-pointer rounded-full border border-white/50 bg-black/50 py-1.5 transition-colors not-disabled:hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
-                        >
-                            {submitting ? "Salvando..." : "Registrar"}
                         </button>
                     </div>
                 </form>

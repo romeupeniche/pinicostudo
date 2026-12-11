@@ -10,6 +10,16 @@ export const CAR_ATTACHMENT_BUCKET = "car-receipts";
 
 export const MAX_CAR_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
+export const CAR_VEHICLE = {
+  make: "Kia",
+  model: "Rio LX",
+  year: "2015",
+  engine: "1.6L GDI Automatic",
+  vin: "KNADM4A30F6517663",
+} as const;
+
+export const CAR_VEHICLE_HEADLINE = `${CAR_VEHICLE.make} ${CAR_VEHICLE.model} ${CAR_VEHICLE.year}`;
+
 export const CAR_SERVICE_TYPES: CarServiceType[] = [
   {
     key: "engine_oil_filter",

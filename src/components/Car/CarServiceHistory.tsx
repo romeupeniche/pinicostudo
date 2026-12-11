@@ -4,6 +4,7 @@ import {
     formatCarDate,
     formatOdometer,
     getCarAttachmentUrl,
+    isInspectionEntry,
     resolveCarServiceType,
 } from "../../utils/car";
 import ConfirmDeleteModal from "../Activities/ConfirmDeleteModal";
@@ -71,11 +72,16 @@ const CarServiceHistory: React.FC<{ services: CarService[]; loading: boolean }> 
             <ul className="mt-3 flex max-h-80 flex-col space-y-1.5 overflow-y-auto pr-1">
                 {services.map((service) => {
                     const type = resolveCarServiceType(service);
+                    const isInspection = isInspectionEntry(service);
 
                     return (
                         <li
                             key={service.id}
-                            className="rounded-xl border border-white/5 bg-black/20 px-2.5 py-2"
+                            className={
+                                isInspection
+                                    ? "rounded-xl border border-amber-500/30 bg-amber-950/15 px-2.5 py-2"
+                                    : "rounded-xl border border-white/5 bg-black/20 px-2.5 py-2"
+                            }
                         >
                             <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0 flex-1">
@@ -83,7 +89,11 @@ const CarServiceHistory: React.FC<{ services: CarService[]; loading: boolean }> 
                                         <span className="break-words text-xs font-medium text-white">
                                             {service.service_name}
                                         </span>
-                                        {type ? (
+                                        {isInspection ? (
+                                            <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-300">
+                                                Inspeção
+                                            </span>
+                                        ) : type ? (
                                             <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] text-slate-400">
                                                 a cada {formatOdometer(type.interval)}
                                             </span>
@@ -96,6 +106,7 @@ const CarServiceHistory: React.FC<{ services: CarService[]; loading: boolean }> 
 
                                     <p className="mt-1 text-[10px] text-slate-400">
                                         {formatCarDate(service.service_date)} • {formatOdometer(service.odometer)}
+                                        {isInspection ? " • apenas verificado, sem troca" : ""}
                                     </p>
 
                                     {service.attachment_path && (

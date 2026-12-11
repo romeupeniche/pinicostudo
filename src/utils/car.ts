@@ -6,12 +6,15 @@ import {
 } from "../constants/car";
 import { supabase } from "../services/supabase";
 
+export type CarEntryType = "service" | "inspection";
+
 export interface CarHistoryEntry {
   id: number;
   service_name: string;
   service_key: string | null;
   service_date: string;
   odometer: number;
+  entry_type?: CarEntryType;
 }
 
 export interface CarMileageEntry {
@@ -28,10 +31,13 @@ export interface CurrentMileageInfo {
 
 export interface CarDueInfo {
   type: CarServiceType;
-  lastService: CarHistoryEntry | null;
+  lastEntry: CarHistoryEntry | null;
+  lastChange: CarHistoryEntry | null;
   baseOdometer: number;
+  intervalApplied: number;
   dueOdometer: number;
   remaining: number;
+  basedOnInspection: boolean;
 }
 
 export type CarDueStatus = "overdue" | "soon" | "ok";
@@ -159,6 +165,12 @@ export const resolveCarServiceType = (
   getCarServiceTypeByKey(service.service_key) ??
   findCarServiceTypeByExactName(service.service_name);
 
+export const getCarEntryLabelEn = (entry: CarHistoryEntry): string =>
+  resolveCarServiceType(entry)?.labelEn ?? entry.service_name;
+
+export const getCarEntryGroupKey = (entry: CarHistoryEntry): string =>
+  resolveCarServiceType(entry)?.key ?? normalizeCarText(entry.service_name);
+
 export const formatOdometer = (value: number): string =>
   `${Math.round(value).toLocaleString("pt-BR")} km`;
 
@@ -207,43 +219,64 @@ export const getCurrentMileageInfo = (
   return { odometer: best.odometer, date: best.date, hasRecords: true };
 };
 
+export const isInspectionEntry = (
+  entry: Pick<CarHistoryEntry, "entry_type">,
+): boolean => entry.entry_type === "inspection";
+
+const getLatestCarEntry = (
+  entries: CarHistoryEntry[],
+): CarHistoryEntry | null =>
+  entries.reduce<CarHistoryEntry | null>((latest, entry) => {
+    if (!latest) return entry;
+
+    if (entry.odometer > latest.odometer) return entry;
+
+    if (entry.odometer === latest.odometer) {
+      if (entry.service_date > latest.service_date) return entry;
+
+      if (entry.service_date === latest.service_date && entry.id > latest.id) {
+        return entry;
+      }
+    }
+
+    return latest;
+  }, null);
+
+const getCarEntryInterval = (
+  type: CarServiceType,
+  entry: CarHistoryEntry | null,
+): number =>
+  entry && isInspectionEntry(entry)
+    ? Math.max(1, Math.round(type.interval / 2))
+    : type.interval;
+
 export const getCarDueServices = (
   services: CarHistoryEntry[],
   currentOdometer: number,
 ): CarDueInfo[] =>
   CAR_SERVICE_TYPES.map((type) => {
-    const typeServices = services.filter(
+    const typeEntries = services.filter(
       (service) => resolveCarServiceType(service)?.key === type.key,
     );
 
-    const lastService = typeServices.reduce<CarHistoryEntry | null>(
-      (latest, service) => {
-        if (!latest) return service;
-
-        if (service.odometer > latest.odometer) return service;
-
-        if (service.odometer === latest.odometer) {
-          if (service.service_date > latest.service_date) return service;
-
-          if (service.service_date === latest.service_date && service.id > latest.id) {
-            return service;
-          }
-        }
-
-        return latest;
-      },
-      null,
+    const lastEntry = getLatestCarEntry(typeEntries);
+    const lastChange = getLatestCarEntry(
+      typeEntries.filter((entry) => !isInspectionEntry(entry)),
     );
 
-    const baseOdometer = lastService?.odometer ?? 0;
-    const dueOdometer = baseOdometer + type.interval;
+    const baseOdometer = lastEntry?.odometer ?? 0;
+    const intervalApplied = getCarEntryInterval(type, lastEntry);
+    const dueOdometer = baseOdometer + intervalApplied;
 
     return {
       type,
-      lastService,
+      lastEntry,
+      lastChange,
       baseOdometer,
+      intervalApplied,
       dueOdometer,
       remaining: dueOdometer - currentOdometer,
+      basedOnInspection: !!lastEntry && isInspectionEntry(lastEntry),
     };
   }).sort(
     (a, b) =>
@@ -255,7 +288,7 @@ export const getCarDueServices = (
 export const getCarDueStatus = (due: CarDueInfo): CarDueStatus => {
   if (due.remaining < 0) return "overdue";
 
-  if (due.remaining <= Math.max(500, due.type.interval * 0.1)) return "soon";
+  if (due.remaining <= Math.max(500, due.intervalApplied * 0.1)) return "soon";
 
   return "ok";
 };

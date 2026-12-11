@@ -60,7 +60,7 @@ const NextServices: React.FC<{
                     const styles = CARD_STYLES[status];
                     const progress = Math.min(
                         100,
-                        Math.max(0, (1 - due.remaining / due.type.interval) * 100),
+                        Math.max(0, (1 - due.remaining / due.intervalApplied) * 100),
                     );
 
                     return (
@@ -83,11 +83,14 @@ const NextServices: React.FC<{
                                     {due.type.label}
                                 </h4>
                                 <p className="mt-0.5 text-[10px] text-slate-500">
-                                    A cada {formatOdometer(due.type.interval)}
+                                    A cada {formatOdometer(due.intervalApplied)}
+                                    {due.basedOnInspection ? " (inspeção)" : ""}
                                 </p>
                                 <p className="text-[10px] text-slate-600">
-                                    {due.lastService
-                                        ? `Última: ${formatOdometer(due.lastService.odometer)}`
+                                    {due.lastEntry
+                                        ? due.basedOnInspection
+                                            ? `Inspeção: ${formatOdometer(due.lastEntry.odometer)}`
+                                            : `Última troca: ${formatOdometer(due.lastEntry.odometer)}`
                                         : "Sem registro anterior"}
                                 </p>
                             </div>

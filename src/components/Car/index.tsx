@@ -8,6 +8,7 @@ import {
 import AddCarServiceForm from "./AddCarServiceForm";
 import AllServicesModal from "./AllServicesModal";
 import CarMileageCard from "./CarMileageCard";
+import CarReportButton from "./CarReportButton";
 import CarServiceHistory from "./CarServiceHistory";
 import CarServiceQuickModal from "./CarServiceQuickModal";
 import NextServices from "./NextServices";
@@ -49,6 +50,12 @@ const Car: React.FC = () => {
                 <p className="py-6 text-center text-xs text-slate-500">Carregando...</p>
             ) : (
                 <>
+                    <header className="flex items-center justify-between gap-2 px-2">
+                        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                            Carro
+                        </h3>
+                        <CarReportButton currentOdometer={mileageInfo.odometer} />
+                    </header>
                     <AddCarServiceForm currentOdometer={mileageInfo.odometer} />
                     <CarMileageCard mileageInfo={mileageInfo} />
                     <NextServices

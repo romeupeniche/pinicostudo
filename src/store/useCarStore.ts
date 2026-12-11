@@ -3,6 +3,7 @@ import { CAR_ATTACHMENT_BUCKET } from "../constants/car";
 import { supabase } from "../services/supabase";
 import {
   getCurrentMileageInfo,
+  type CarEntryType,
   type CarHistoryEntry,
   type CarMileageEntry,
 } from "../utils/car";
@@ -22,6 +23,7 @@ export interface NewCarService {
   service_key: string | null;
   service_date: string;
   odometer: number;
+  entry_type?: CarEntryType;
 }
 
 interface CarState {

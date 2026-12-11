@@ -51,7 +51,7 @@ const AllServicesModal: React.FC<{
                         const status = getCarDueStatus(due);
                         const progress = Math.min(
                             100,
-                            Math.max(0, (1 - due.remaining / due.type.interval) * 100),
+                            Math.max(0, (1 - due.remaining / due.intervalApplied) * 100),
                         );
 
                         return (
@@ -65,9 +65,10 @@ const AllServicesModal: React.FC<{
                                             {due.type.label}
                                         </p>
                                         <p className="mt-0.5 text-[10px] text-slate-500">
-                                            A cada {formatOdometer(due.type.interval)}
-                                            {due.lastService
-                                                ? ` • Último: ${formatOdometer(due.lastService.odometer)} em ${formatCarDate(due.lastService.service_date)}`
+                                            A cada {formatOdometer(due.intervalApplied)}
+                                            {due.basedOnInspection ? " (inspeção)" : ""}
+                                            {due.lastEntry
+                                                ? ` • ${due.basedOnInspection ? "Inspeção" : "Última troca"}: ${formatOdometer(due.lastEntry.odometer)} em ${formatCarDate(due.lastEntry.service_date)}`
                                                 : " • Sem registro anterior"}
                                         </p>
                                     </div>
